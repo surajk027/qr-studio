@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QRCraft — QR Code Generator &amp; Design Examples</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Primary full-spec QR matrix library (ISO/IEC 18004, Versions 1-40). Offline fallback included in qr-fallback.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="qr-fallback.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>QRCraft</h1>
+          <p class="brand-sub">Generator, Styling Studio &amp; Design Examples</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="engineBadge" class="badge badge-muted" title="QR encoding engine status">Checking engine...</span>
+        <button id="inspireBtn" class="btn btn-secondary btn-sm" type="button" title="Generate a harmonious random design">
+          Sparkle Design
+        </button>
+        <button id="themeToggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle dark mode">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Content & Styling Controls -->
+    <section class="controls-col" aria-label="QR Configuration">
+      <!-- 1. Content Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Content</h2>
+          <span id="charCount" class="muted small">0 chars</span>
+        </div>
+
+        <div class="content-tabs" role="tablist" aria-label="Content type">
+          <button class="tab-btn active" data-type="url" role="tab" aria-selected="true" type="button">URL</button>
+          <button class="tab-btn" data-type="text" role="tab" aria-selected="false" type="button">Text</button>
+          <button class="tab-btn" data-type="wifi" role="tab" aria-selected="false" type="button">Wi-Fi</button>
+          <button class="tab-btn" data-type="vcard" role="tab" aria-selected="false" type="button">Contact</button>
+          <button class="tab-btn" data-type="email" role="tab" aria-selected="false" type="button">Email</button>
+          <button class="tab-btn" data-type="sms" role="tab" aria-selected="false" type="button">SMS / Call</button>
+          <button class="tab-btn" data-type="whatsapp" role="tab" aria-selected="false" type="button">WhatsApp</button>
+        </div>
+
+        <!-- URL Panel -->
+        <div class="type-panel active" data-panel="url">
+          <label class="field">
+            <span>Website URL</span>
+            <input id="inputUrl" type="url" placeholder="https://example.com" value="https://example.com/menu" autocomplete="off" />
+          </label>
+        </div>
+
+        <!-- Text Panel -->
+        <div class="type-panel" data-panel="text">
+          <label class="field">
+            <span>Plain Text or Note</span>
+            <textarea id="inputText" rows="3" placeholder="Enter any text, promo code, or message..."></textarea>
+          </label>
+        </div>
+
+        <!-- Wi-Fi Panel -->
+        <div class="type-panel" data-panel="wifi">
+          <div class="grid-2">
+            <label class="field">
+              <span>Network Name (SSID)</span>
+              <input id="wifiSsid" type="text" placeholder="Cafe_Guest_WiFi" />
+            </label>
+            <label class="field">
+              <span>Security</span>
+              <select id="wifiEncryption">
+                <option value="WPA">WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">None (Open)</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2 align-end">
+            <label class="field">
+              <span>Password</span>
+              <input id="wifiPassword" type="text" placeholder="Enter Wi-Fi password" />
+            </label>
+            <label class="checkbox-field">
+              <input id="wifiHidden" type="checkbox" />
+              <span>Hidden network</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- vCard Panel -->
+        <div class="type-panel" data-panel="vcard">
+          <div class="grid-2">
+            <label class="field">
+              <span>Full Name</span>
+              <input id="vcardName" type="text" placeholder="Alex Rivera" />
+            </label>
+            <label class="field">
+              <span>Organization</span>
+              <input id="vcardOrg" type="text" placeholder="Studio Craft" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Phone</span>
+              <input id="vcardPhone" type="tel" placeholder="+1 555 234 5678" />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input id="vcardEmail" type="email" placeholder="alex@example.com" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Website</span>
+            <input id="vcardUrl" type="url" placeholder="https://example.com" />
+          </label>
+        </div>
+
+        <!-- Email Panel -->
+        <div class="type-panel" data-panel="email">
+          <label class="field">
+            <span>Recipient Email</span>
+            <input id="emailTo" type="email" placeholder="hello@example.com" />
+          </label>
+          <div class="grid-2">
+            <label class="field">
+              <span>Subject</span>
+              <input id="emailSubject" type="text" placeholder="Quick question" />
+            </label>
+            <label class="field">
+              <span>Message</span>
+              <input id="emailBody" type="text" placeholder="Hi there!" />
+            </label>
+          </div>
+        </div>
+
+        <!-- SMS / Call Panel -->
+        <div class="type-panel" data-panel="sms">
+          <div class="grid-2">
+            <label class="field">
+              <span>Mode</span>
+              <select id="smsMode">
+                <option value="sms">Send SMS</option>
+                <option value="tel">Phone Call</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Phone Number</span>
+              <input id="smsPhone" type="tel" placeholder="+1 555 0199" />
+            </label>
+          </div>
+          <label class="field" id="smsMessageWrap">
+            <span>Pre-filled Message</span>
+            <input id="smsMessage" type="text" placeholder="Hi! I scanned your QR code." />
+          </label>
+        </div>
+
+        <!-- WhatsApp Panel -->
+        <div class="type-panel" data-panel="whatsapp">
+          <label class="field">
+            <span>WhatsApp Phone Number (with country code)</span>
+            <input id="whatsappPhone" type="tel" placeholder="+1 555 234 5678" />
+          </label>
+          <label class="field">
+            <span>Pre-filled WhatsApp Message (optional)</span>
+            <textarea id="whatsappMessage" rows="2" placeholder="Hi! I scanned your QR code and have a question."></textarea>
+          </label>
+          <p class="hint">Generates a universal <code>https://wa.me/...</code> link—include the country code without leading zeros.</p>
+        </div>
+
+        <details class="payload-preview">
+          <summary>Encoded QR payload</summary>
+          <code id="payloadText">https://example.com/menu</code>
+        </details>
+      </div>
+
+      <!-- 2. Design & Customization Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Design &amp; Style</h2>
+          <button id="resetDesignBtn" class="btn btn-ghost btn-xs" type="button">Reset Style</button>
+        </div>
+
+        <div class="style-tabs" role="tablist" aria-label="Design categories">
+          <button class="subtab-btn active" data-styletab="colors" type="button">Colors</button>
+          <button class="subtab-btn" data-styletab="shapes" type="button">Shapes</button>
+          <button class="subtab-btn" data-styletab="logo" type="button">Center Logo</button>
+          <button class="subtab-btn" data-styletab="frame" type="button">Frame</button>
+          <button class="subtab-btn" data-styletab="advanced" type="button">Specs</button>
+        </div>
+
+        <!-- Colors Subpanel -->
+        <div class="style-panel active" data-stylepanel="colors">
+          <div class="grid-2">
+            <label class="field">
+              <span>Fill Mode</span>
+              <select id="fillMode">
+                <option value="solid">Solid Color</option>
+                <option value="linear">Linear Gradient</option>
+                <option value="radial">Radial Gradient</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Primary Color</span>
+              <div class="color-input-wrap">
+                <input id="fgColor1" type="color" value="#111827" />
+                <input id="fgColor1Hex" type="text" value="#111827" maxlength="7" aria-label="Primary color hex" />
+              </div>
+            </label>
+          </div>
+
+          <div class="grid-2" id="gradientRow">
+            <label class="field">
+              <span>Gradient End Color</span>
+              <div class="color-input-wrap">
+                <input id="fgColor2" type="color" value="#4f46e5" />
+                <input id="fgColor2Hex" type="text" value="#4f46e5" maxlength="7" aria-label="Gradient end color hex" />
+              </div>
+            </label>
+            <label class="field" id="gradientAngleWrap">
+              <span>Angle (<span id="gradientAngleVal">45</span>deg)</span>
+              <input id="gradientAngle" type="range" min="0" max="360" value="45" />
+            </label>
+          </div>
+
+          <div class="grid-2 align-end">
+            <label class="field">
+              <span>Background Color</span>
+              <div class="color-input-wrap">
+                <input id="bgColor" type="color" value="#ffffff" />
+                <input id="bgColorHex" type="text" value="#ffffff" maxlength="7" aria-label="Background color hex" />
+              </div>
+            </label>
+            <label class="checkbox-field">
+              <input id="transparentBg" type="checkbox" />
+              <span>Transparent background</span>
+            </label>
+          </div>
+
+          <div class="grid-2 align-end">
+            <label class="checkbox-field">
+              <input id="customEyeColor" type="checkbox" />
+              <span>Custom corner eye color</span>
+            </label>
+            <label class="field" id="eyeColorWrap">
+              <span>Corner Eye Color</span>
+              <div class="color-input-wrap">
+                <input id="eyeColor" type="color" value="#4f46e5" />
+                <input id="eyeColorHex" type="text" value="#4f46e5" maxlength="7" aria-label="Eye color hex" />
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Shapes Subpanel -->
+        <div class="style-panel" data-stylepanel="shapes">
+          <div class="field">
+            <span>Module Pattern (Data Dots)</span>
+            <div class="chip-group" data-control="moduleStyle">
+              <button class="chip active" data-value="square" type="button">Square</button>
+              <button class="chip" data-value="rounded" type="button">Rounded</button>
+              <button class="chip" data-value="dots" type="button">Dots</button>
+              <button class="chip" data-value="leaf" type="button">Leaf</button>
+              <button class="chip" data-value="bars" type="button">Bars</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Corner Eye Outer Frame</span>
+            <div class="chip-group" data-control="eyeFrameStyle">
+              <button class="chip active" data-value="square" type="button">Square</button>
+              <button class="chip" data-value="rounded" type="button">Rounded</button>
+              <button class="chip" data-value="circle" type="button">Circle</button>
+              <button class="chip" data-value="leaf" type="button">Leaf</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Corner Eye Center Dot</span>
+            <div class="chip-group" data-control="eyeDotStyle">
+              <button class="chip active" data-value="square" type="button">Square</button>
+              <button class="chip" data-value="rounded" type="button">Rounded</button>
+              <button class="chip" data-value="circle" type="button">Circle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logo Subpanel -->
+        <div class="style-panel" data-stylepanel="logo">
+          <div class="field">
+            <span>Built-in Center Badge</span>
+            <div class="chip-group" data-control="logoPreset">
+              <button class="chip active" data-value="none" type="button">None</button>
+              <button class="chip" data-value="link" type="button">Link</button>
+              <button class="chip" data-value="wifi" type="button">Wi-Fi</button>
+              <button class="chip" data-value="coffee" type="button">Cafe</button>
+              <button class="chip" data-value="star" type="button">Star</button>
+              <button class="chip" data-value="heart" type="button">Heart</button>
+              <button class="chip" data-value="shop" type="button">Shop</button>
+              <button class="chip" data-value="whatsapp" type="button">WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid-2 align-end">
+            <label class="field">
+              <span>Or Upload Image (PNG / SVG)</span>
+              <input id="logoUpload" type="file" accept="image/*" />
+            </label>
+            <button id="clearLogoBtn" class="btn btn-secondary btn-sm" type="button">Remove Logo</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Logo Size (<span id="logoSizeVal">20</span>%)</span>
+              <input id="logoSize" type="range" min="12" max="28" value="20" />
+            </label>
+            <label class="checkbox-field">
+              <input id="logoCutout" type="checkbox" checked />
+              <span>Clear modules behind logo</span>
+            </label>
+          </div>
+          <p class="hint">Tip: Adding a center logo works best with Error Correction set to <strong>Q</strong> or <strong>H</strong>.</p>
+        </div>
+
+        <!-- Frame Subpanel -->
+        <div class="style-panel" data-stylepanel="frame">
+          <div class="field">
+            <span>Frame Style</span>
+            <div class="chip-group" data-control="frameStyle">
+              <button class="chip active" data-value="none" type="button">None</button>
+              <button class="chip" data-value="card" type="button">Clean Card</button>
+              <button class="chip" data-value="pill" type="button">Bottom Pill</button>
+              <button class="chip" data-value="banner" type="button">Bold Banner</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Call-to-Action Text</span>
+              <input id="frameText" type="text" value="SCAN ME" maxlength="24" placeholder="SCAN ME" />
+            </label>
+            <label class="field">
+              <span>Frame Accent Color</span>
+              <div class="color-input-wrap">
+                <input id="frameColor" type="color" value="#111827" />
+                <input id="frameColorHex" type="text" value="#111827" maxlength="7" aria-label="Frame color hex" />
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Advanced Specs Subpanel -->
+        <div class="style-panel" data-stylepanel="advanced">
+          <div class="grid-2">
+            <label class="field">
+              <span>Error Correction</span>
+              <select id="ecLevel">
+                <option value="L">L — Low (7% recovery)</option>
+                <option value="M" selected>M — Medium (15% recovery)</option>
+                <option value="Q">Q — Quartile (25% recovery)</option>
+                <option value="H">H — High (30% recovery)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Export Resolution</span>
+              <select id="exportSize">
+                <option value="512">512 x 512 px</option>
+                <option value="1024" selected>1024 x 1024 px</option>
+                <option value="2048">2048 x 2048 px (Print)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Quiet Zone Margin (<span id="quietZoneVal">4</span> modules)</span>
+            <input id="quietZone" type="range" min="1" max="6" value="4" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. History Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Saved QR Codes</h2>
+          <button id="clearHistoryBtn" class="btn btn-ghost btn-xs" type="button">Clear</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <p class="muted small">Save a QR code or export one to keep quick snapshots here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Preview + Design Examples -->
+    <section class="preview-col" aria-label="Preview and Design Examples">
+      <div class="card preview-card sticky-preview">
+        <div class="card-header">
+          <h2>Live Preview</h2>
+          <span id="matrixInfo" class="muted small">Version --</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="qrCanvas" width="760" height="760" aria-label="Generated QR Code"></canvas>
+        </div>
+
+        <div id="scanHealth" class="scan-health status-ok" role="status">
+          <span class="status-dot"></span>
+          <span id="scanHealthText">Checking scannability...</span>
+        </div>
+
+        <div class="export-actions">
+          <button id="downloadPngBtn" class="btn btn-primary" type="button">Download PNG</button>
+          <button id="downloadSvgBtn" class="btn btn-secondary" type="button">Download SVG</button>
+          <button id="copyPngBtn" class="btn btn-secondary" type="button">Copy Image</button>
+          <button id="saveHistoryBtn" class="btn btn-ghost" type="button" title="Save snapshot to history">Save</button>
+        </div>
+        <p id="actionToast" class="toast" aria-live="polite"></p>
+      </div>
+
+      <!-- Design Examples Showcase -->
+      <div class="card examples-card">
+        <div class="card-header">
+          <div>
+            <h2>Design Examples &amp; Templates</h2>
+            <p class="muted small">Click any example to apply its colors, shapes, and frame—or load sample content too.</p>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter examples">
+            <button class="filter-pill active" data-filter="all" type="button">All</button>
+            <button class="filter-pill" data-filter="brand" type="button">Brand</button>
+            <button class="filter-pill" data-filter="print" type="button">Print</button>
+            <button class="filter-pill" data-filter="creative" type="button">Creative</button>
+          </div>
+        </div>
+
+        <div id="examplesGrid" class="examples-grid"></div>
+
+        <div class="design-tips">
+          <h3>Quick QR Design Guidelines</h3>
+          <ul>
+            <li><strong>Keep high contrast:</strong> Dark foreground on a light background scans fastest across older cameras. Avoid pale colors on white.</li>
+            <li><strong>Respect the quiet zone:</strong> Leave at least 3–4 modules of blank padding around the QR grid so scanners detect the edges.</li>
+            <li><strong>Match logo size to error correction:</strong> Use <strong>Q</strong> or <strong>H</strong> error correction whenever placing a center icon.</li>
+            <li><strong>Vector for print:</strong> Download <strong>SVG</strong> for posters, menus, and packaging so edges stay razor-sharp at any scale.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
